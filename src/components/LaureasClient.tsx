@@ -103,14 +103,16 @@ export function LaureasClient({ laureas, integrantes, perfil }: { laureas: Laure
               <tr key={l.id} className="border-t border-slate-100 dark:border-slate-800">
                 <td data-label="Integrante" className="px-3 py-2">{nomes.get(l.integranteId) ?? l.integranteId}</td>
                 <td data-label="Grau" className="px-3 py-2">{l.grau}</td>
-                <td data-label="Concessão" className="px-3 py-2">{formatBR(l.dataConcessao)}</td>
-                <td data-label="Publicação" className="px-3 py-2">{formatBR(l.dataPublicacao)}</td>
+                <td data-label="Concessão" className="px-3 py-2 md:whitespace-nowrap">{formatBR(l.dataConcessao)}</td>
+                <td data-label="Publicação" className="px-3 py-2 md:whitespace-nowrap">{formatBR(l.dataPublicacao)}</td>
                 <td data-label="Boletim Interno Nº" className="px-3 py-2">{l.referencia || "—"}</td>
                 <td data-label="Observação" className="px-3 py-2">{l.observacao || "—"}</td>
                 {podeGerenciar && (
-                  <td data-label="Ações" className="px-3 py-2 space-x-2">
-                    <button onClick={() => setForm(l)} className="text-xs text-[#1f3a5f] dark:text-[#8fb3e6] underline">Editar</button>
-                    <button onClick={() => setExcluindo(l)} className="text-xs text-red-700 dark:text-red-400 underline">Excluir</button>
+                  <td data-label="Ações" className="px-3 py-2">
+                    <div className="acoes">
+                      <button onClick={() => setForm(l)} className="btn-acao">Editar</button>
+                      <button onClick={() => setExcluindo(l)} className="btn-acao btn-acao-perigo">Excluir</button>
+                    </div>
                   </td>
                 )}
               </tr>

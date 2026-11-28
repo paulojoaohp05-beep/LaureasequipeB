@@ -11,5 +11,5 @@ const CORES: Record<SituacaoMedalha, string> = {
 };
 
 export function MedalhaBadge({ situacao }: { situacao: SituacaoMedalha }) {
-  return <span className={`rounded px-2 py-0.5 text-xs ${CORES[situacao]}`}>{ROTULO_SITUACAO[situacao]}</span>;
+  return <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs ${CORES[situacao]}`}>{ROTULO_SITUACAO[situacao]}</span>;
 }

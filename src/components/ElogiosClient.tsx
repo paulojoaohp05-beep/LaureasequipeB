@@ -171,30 +171,32 @@ export function ElogiosClient({ elogios, integrantes, perfil }: { elogios: Elogi
                 <td data-label="Título" className="px-3 py-2">{e.titulo}</td>
                 <td data-label="Destinatário(s)" className="px-3 py-2">{e.destinatarioIds.map(d => nomes.get(d) ?? d).join(", ")}</td>
                 <td data-label="Solicitante" className="px-3 py-2">{nomes.get(e.solicitanteId) ?? e.solicitanteId}</td>
-                <td data-label="Solicitação" className="px-3 py-2">{formatBR(e.dataSolicitacao)}</td>
+                <td data-label="Solicitação" className="px-3 py-2 md:whitespace-nowrap">{formatBR(e.dataSolicitacao)}</td>
                 <td data-label="Situação" className="px-3 py-2">
                   <span className={`rounded px-2 py-0.5 text-xs ${e.situacao === "publicado" ? "bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200" : e.situacao === "solicitado" ? "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200" : e.situacao === "negado" ? "bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300" : "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400"}`}>{e.situacao}</span>
                 </td>
-                <td data-label="Publicação" className="px-3 py-2">
+                <td data-label="Publicação" className="px-3 py-2 md:whitespace-nowrap">
                   {e.situacao === "negado"
                     ? <span className="text-xs text-slate-600 dark:text-slate-400">{e.justificativaNegativa}</span>
                     : formatBR(e.dataPublicacao)}
                 </td>
                 <td data-label="Boletim Interno Nº" className="px-3 py-2">{e.referencia || "—"}</td>
-                <td data-label="Ações" className="px-3 py-2 space-x-2">
-                  {(e.situacao === "solicitado" || e.situacao === "rascunho") && podeEditar && (
-                    <button onClick={() => { setForm({ modo: "editar", e }); setJaPublicado(false); }} className="text-xs text-[#1f3a5f] dark:text-[#8fb3e6] underline">Editar</button>
-                  )}
-                  {e.situacao === "solicitado" && podeGerenciar && <>
-                    <button onClick={() => publicar(e.id)} className="text-xs text-green-700 dark:text-green-400 underline">Publicar</button>
-                    <button onClick={() => negar(e.id)} className="text-xs text-red-700 dark:text-red-400 underline">Negar</button>
-                  </>}
-                  {(e.situacao === "publicado" || e.situacao === "negado") && podeGerenciar && (
-                    <button onClick={() => { setForm({ modo: "corrigir", e }); setJaPublicado(false); }} className="text-xs text-[#1f3a5f] dark:text-[#8fb3e6] underline">Corrigir</button>
-                  )}
-                  {(podeGerenciar || (podeEditar && (e.situacao === "solicitado" || e.situacao === "rascunho"))) && (
-                    <button onClick={() => setExcluindo(e)} className="text-xs text-red-700 dark:text-red-400 underline">Excluir</button>
-                  )}
+                <td data-label="Ações" className="px-3 py-2">
+                  <div className="acoes">
+                    {(e.situacao === "solicitado" || e.situacao === "rascunho") && podeEditar && (
+                      <button onClick={() => { setForm({ modo: "editar", e }); setJaPublicado(false); }} className="btn-acao">Editar</button>
+                    )}
+                    {e.situacao === "solicitado" && podeGerenciar && <>
+                      <button onClick={() => publicar(e.id)} className="btn-acao">Publicar</button>
+                      <button onClick={() => negar(e.id)} className="btn-acao btn-acao-perigo">Negar</button>
+                    </>}
+                    {(e.situacao === "publicado" || e.situacao === "negado") && podeGerenciar && (
+                      <button onClick={() => { setForm({ modo: "corrigir", e }); setJaPublicado(false); }} className="btn-acao">Corrigir</button>
+                    )}
+                    {(podeGerenciar || (podeEditar && (e.situacao === "solicitado" || e.situacao === "rascunho"))) && (
+                      <button onClick={() => setExcluindo(e)} className="btn-acao btn-acao-perigo">Excluir</button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

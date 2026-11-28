@@ -101,7 +101,7 @@ function Detalhes({ u, onSalvar, pending }: { u: UsuarioModulo; onSalvar: (fd: F
         <option value="visualizador">visualizador</option><option value="editor">editor</option><option value="gestor">gestor</option><option value="admin">admin</option>
       </select>
       <label className="text-xs"><input type="checkbox" name="ativo" defaultChecked={u.ativo} /> ativo</label>
-      <button disabled={pending} className="text-xs text-[#1f3a5f] dark:text-[#8fb3e6] underline">atualizar</button>
+      <button disabled={pending} className="btn-acao">atualizar</button>
     </form>
   );
 }
