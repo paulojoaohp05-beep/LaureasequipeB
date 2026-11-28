@@ -45,6 +45,23 @@ describe("montarAtualizacaoComplemento", () => {
     expect(() => montarAtualizacaoComplemento({ medalhaRecebidaEm: "2020-02-01" }, { medalhaRecebida: "bronze" }, HOJE)).not.toThrow();
   });
 
+  it("boletim: define (com trim), limpa, exige grau e rejeita >100 chars", () => {
+    const r = montarAtualizacaoComplemento({ medalhaRecebida: "bronze", medalhaBoletim: "  BI 123/2020  " }, {}, HOJE);
+    expect(r.upd.medalhaBoletim).toBe("BI 123/2020");
+    const r2 = montarAtualizacaoComplemento({ medalhaBoletim: "" }, { medalhaRecebida: "bronze", medalhaBoletim: "BI 123/2020" }, HOJE);
+    expect(r2.upd.medalhaBoletim).toBe("");
+    expect(r2.campos.medalhaBoletim).toEqual({ antes: "BI 123/2020", depois: "" });
+    expect(() => montarAtualizacaoComplemento({ medalhaBoletim: "BI 1" }, {}, HOJE)).toThrow(ErroValidacao);
+    expect(() => montarAtualizacaoComplemento({ medalhaBoletim: "x".repeat(101) }, { medalhaRecebida: "ouro" }, HOJE)).toThrow(ErroValidacao);
+    // limpar o grau limpa data e boletim
+    const r3 = montarAtualizacaoComplemento({ medalhaRecebida: "" }, { medalhaRecebida: "prata", medalhaRecebidaEm: "2020-01-01", medalhaBoletim: "BI 9" }, HOJE);
+    expect(r3.upd.medalhaRecebida).toBe("");
+    expect(r3.upd.medalhaRecebidaEm).toBe("");
+    expect(r3.upd.medalhaBoletim).toBe("");
+    expect(semUndefined(r3.upd)).toBe(true);
+    expect(semUndefined(r3.campos)).toBe(true);
+  });
+
   it("rejeita data de recebimento anterior ao ingresso na PM", () => {
     expect(() => montarAtualizacaoComplemento({ medalhaRecebida: "bronze", medalhaRecebidaEm: "1999-01-01" }, { ingressoPM: "2000-01-01" }, HOJE)).toThrow(ErroValidacao);
   });

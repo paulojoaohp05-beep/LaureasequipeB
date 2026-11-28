@@ -47,7 +47,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
           <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm md:grid-cols-3">
             <div><dt className="text-slate-500 dark:text-slate-400">Tempo de serviço</dt><dd>{`${tempo.anos} anos, ${tempo.meses} meses e ${tempo.dias} dias`}</dd></div>
             <div><dt className="text-slate-500 dark:text-slate-400">Faz jus a</dt><dd>{medalha.devida ? ROTULO_GRAU[medalha.devida] : "—"}</dd></div>
-            <div><dt className="text-slate-500 dark:text-slate-400">Recebida</dt><dd>{medalha.recebida ? `${ROTULO_GRAU[medalha.recebida]}${medalha.recebidaEm ? ` (${formatBR(medalha.recebidaEm)})` : ""}` : "—"}</dd></div>
+            <div><dt className="text-slate-500 dark:text-slate-400">Recebida</dt><dd>{medalha.recebida ? `${ROTULO_GRAU[medalha.recebida]}${medalha.recebidaEm ? ` (${formatBR(medalha.recebidaEm)})` : ""}${medalha.boletim ? ` — BI nº ${medalha.boletim}` : ""}` : "—"}</dd></div>
             <div><dt className="text-slate-500 dark:text-slate-400">Situação</dt><dd><MedalhaBadge situacao={medalha.situacao} /></dd></div>
             <div><dt className="text-slate-500 dark:text-slate-400">Próxima graduação</dt><dd>{medalha.proxima ? `${ROTULO_GRAU[medalha.proxima.grau]} em ${formatBR(medalha.proxima.data)}` : "—"}</dd></div>
           </dl>

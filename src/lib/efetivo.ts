@@ -15,6 +15,7 @@ export interface DadosMembro {
   sat?: string;
   medalhaRecebida?: string;
   medalhaRecebidaEm?: string;
+  medalhaBoletim?: string;
 }
 
 const SITUACOES = ["ativo", "afastado", "transferido", "reserva"];
@@ -61,6 +62,8 @@ export function montarAtualizacaoComplemento(dados: DadosMembro, compAntes: Part
         mudou("medalhaRecebida", compAntes.medalhaRecebida, "");
         if (compAntes.medalhaRecebidaEm) mudou("medalhaRecebidaEm", compAntes.medalhaRecebidaEm, "");
         else upd.medalhaRecebidaEm = "";
+        if (compAntes.medalhaBoletim) mudou("medalhaBoletim", compAntes.medalhaBoletim, "");
+        else upd.medalhaBoletim = "";
       }
     } else {
       if (!GRAUS.includes(dados.medalhaRecebida)) throw new ErroValidacao("Grau de medalha inválido");
@@ -77,8 +80,15 @@ export function montarAtualizacaoComplemento(dados: DadosMembro, compAntes: Part
     }
   }
 
+  if (dados.medalhaBoletim !== undefined && !(dados.medalhaRecebida === "" && upd.medalhaBoletim === "")) {
+    const v = dados.medalhaBoletim.trim();
+    if (v.length > 100) throw new ErroValidacao("Boletim Interno muito longo");
+    if (v !== (compAntes.medalhaBoletim ?? "") && (v || compAntes.medalhaBoletim)) mudou("medalhaBoletim", compAntes.medalhaBoletim, v);
+  }
+
   const final = { ...compAntes, ...upd };
   if (final.medalhaRecebidaEm && !final.medalhaRecebida) throw new ErroValidacao("Informe o grau da medalha para registrar a data do recebimento");
+  if (final.medalhaBoletim && !final.medalhaRecebida) throw new ErroValidacao("Informe o grau da medalha para registrar o Boletim Interno");
   if (final.medalhaRecebidaEm && final.ingressoPM && final.medalhaRecebidaEm < final.ingressoPM) {
     throw new ErroValidacao("Data do recebimento não pode ser anterior ao ingresso na PM");
   }

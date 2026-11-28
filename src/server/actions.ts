@@ -12,6 +12,7 @@ import { lerPlanilhaHabilitacoes, reconciliarHabilitacoes } from "@/lib/planilha
 import { executar } from "@/lib/acao";
 import { calcularMedalha } from "@/lib/medalha";
 import { montarAtualizacaoComplemento } from "@/lib/efetivo";
+import { montarRelatorio } from "./relatorios";
 import type { Elogio, Laurea, Perfil, FiltroPeriodo } from "@/lib/types";
 
 // Entrada de auditoria sem `undefined` — o Firestore não aceita o valor.
@@ -120,7 +121,7 @@ export async function obterEfetivo(opts?: { incluirExcluidos?: boolean }) {
     ...i,
     totalElogiosPublicados: elogiosPor.get(i.id) ?? null, // null = sem registro (não presume zero confirmado)
     laureaVigente: grauPor.get(i.id) ?? null,
-    medalha: calcularMedalha(i.ingressoPM, i.complemento?.medalhaRecebida, i.complemento?.medalhaRecebidaEm, hoje),
+    medalha: calcularMedalha(i.ingressoPM, i.complemento?.medalhaRecebida, i.complemento?.medalhaRecebidaEm, hoje, i.complemento?.medalhaBoletim),
     pendencias: [i.complemento?.ingressoEquipe, i.complemento?.ingressoPM].some(v => !v)
       ? ["ingressoEquipe", "ingressoPM"].filter(k => !i.complemento?.[k as "ingressoEquipe" | "ingressoPM"])
       : [],
@@ -136,7 +137,7 @@ export async function obterFicha(integranteId: string) {
   const { complemento, ...i } = doc;
   const todos = await db.listarElogios(EQUIPE);
   const elogios = todos.filter(e => e.destinatarioIds.includes(integranteId));
-  const medalha = calcularMedalha(i.ingressoPM, complemento?.medalhaRecebida, complemento?.medalhaRecebidaEm);
+  const medalha = calcularMedalha(i.ingressoPM, complemento?.medalhaRecebida, complemento?.medalhaRecebidaEm, hojeSP(), complemento?.medalhaBoletim);
   return { integrante: i, complemento, laureas, elogios, medalha };
 }
 
@@ -447,7 +448,7 @@ export async function importarPlanilha(base64: string, nomeArquivo: string, modo
 // com 0 e jamais tocados depois.
 const GRADUACOES = ["CAP PM", "1º TEN PM", "2º TEN PM", "SUBTEN PM", "1º SGT PM", "2º SGT PM", "3º SGT PM", "CB PM", "SD PM"];
 
-export async function criarMembro(input: { re: string; nome: string; graduacao: string; nomeGuerra?: string; ingressoEquipe?: string; ingressoPM?: string; cnh?: string; sat?: string; medalhaRecebida?: string; medalhaRecebidaEm?: string }) {
+export async function criarMembro(input: { re: string; nome: string; graduacao: string; nomeGuerra?: string; ingressoEquipe?: string; ingressoPM?: string; cnh?: string; sat?: string; medalhaRecebida?: string; medalhaRecebidaEm?: string; medalhaBoletim?: string }) {
   return executar(async () => {
   const s = await exigirPerfil("admin", "gestor"); assertEquipe(s);
   const re = input.re?.trim(), nome = input.nome?.trim();
@@ -469,7 +470,7 @@ export async function criarMembro(input: { re: string; nome: string; graduacao: 
   });
 }
 
-export async function editarMembro(id: string, dados: { re?: string; nome?: string; graduacao?: string; nomeGuerra?: string; ingressoEquipe?: string; ingressoPM?: string; situacaoEquipe?: string; cnh?: string; sat?: string; medalhaRecebida?: string; medalhaRecebidaEm?: string }) {
+export async function editarMembro(id: string, dados: { re?: string; nome?: string; graduacao?: string; nomeGuerra?: string; ingressoEquipe?: string; ingressoPM?: string; situacaoEquipe?: string; cnh?: string; sat?: string; medalhaRecebida?: string; medalhaRecebidaEm?: string; medalhaBoletim?: string }) {
   return executar(async () => {
   const s = await exigirPerfil("admin", "gestor"); assertEquipe(s);
   if (dados.graduacao !== undefined && !GRADUACOES.includes(dados.graduacao)) throw new ErroValidacao("Graduação inválida");
@@ -574,5 +575,14 @@ export async function importarHabilitacoes(base64: string, nomeArquivo: string, 
   batch.create(adminDb.collection(COL.auditoria).doc(), { acao: "importacao.habilitacoes", entidade: "importacao", entidadeId: impRef.id, autorUid: s.uid, autorEmail: s.email, em: FieldValue.serverTimestamp() });
   await batch.commit();
   return { modo, ...rel, aplicados };
+  });
+}
+
+// ---------- Relatórios: prévia (mesma tabela que alimenta o .xlsx) ----------
+export async function previaRelatorio(p: { tipo: string; periodo?: string; criterio?: string; de?: string; ate?: string }) {
+  return executar(async () => {
+    const s = await exigirSessao(); assertEquipe(s);
+    const r = await montarRelatorio(p);
+    return { titulos: r.tabela.titulos, linhas: r.tabela.linhas, filtros: r.filtros, nome: r.nome, total: r.tabela.linhas.length };
   });
 }

@@ -64,6 +64,12 @@ describe("calcularMedalha", () => {
     expect(calcularMedalha("2010-01-01", "ouro", undefined, "2026-11-18").situacao).toBe("verificar");
     expect(calcularMedalha("2020-01-01", "bronze", undefined, "2026-11-18").situacao).toBe("verificar");
   });
+  it("boletim passa para o status apenas com recebida válida", () => {
+    const m = calcularMedalha("2000-01-01", "prata", "2020-03-05", "2026-11-18", "BI 100/2020");
+    expect(m.boletim).toBe("BI 100/2020");
+    expect(calcularMedalha("2000-01-01", undefined, undefined, "2026-11-18", "BI 100/2020").boletim).toBeUndefined();
+    expect(calcularMedalha("2000-01-01", "diamante", undefined, "2026-11-18", "BI 100/2020").boletim).toBeUndefined();
+  });
   it("grau desconhecido normaliza para null", () => {
     const m = calcularMedalha("2000-01-01", "diamante", undefined, "2026-11-18");
     expect(m.recebida).toBeNull();

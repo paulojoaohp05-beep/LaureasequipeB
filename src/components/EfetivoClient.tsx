@@ -60,6 +60,7 @@ export function EfetivoClient({ itens, perfil }: { itens: Item[]; perfil: Perfil
       sat: normalizarSat(fd.get("sat")),
       medalhaRecebida: String(fd.get("medalhaRecebida") ?? ""),
       medalhaRecebidaEm: String(fd.get("medalhaRecebidaEm") ?? ""),
+      medalhaBoletim: String(fd.get("medalhaBoletim") ?? ""),
     };
     start(async () => {
       try {
@@ -221,6 +222,13 @@ function FormMembro({ editando, pending, salvar, onCancelar }: { editando: Item 
       <label className="text-sm">SAT
         <input name="sat" placeholder="AB" defaultValue={comp?.sat ?? ""} className="mt-1 w-full rounded border border-slate-300 dark:border-slate-600 px-3 py-1.5 uppercase" />
       </label>
+      {editando !== "novo" ? (
+        <label className="text-sm">Situação na equipe
+          <select name="situacaoEquipe" defaultValue={editando.complemento?.situacaoEquipe ?? "ativo"} className="mt-1 w-full rounded border border-slate-300 dark:border-slate-600 px-2 py-1.5">
+            <option value="ativo">Ativo</option><option value="afastado">Afastado</option><option value="transferido">Transferido</option><option value="reserva">Reserva</option>
+          </select>
+        </label>
+      ) : <div className="hidden md:block" />}
       <label className="text-sm">Medalha recebida
         <select name="medalhaRecebida" defaultValue={comp?.medalhaRecebida ?? ""} className="mt-1 w-full rounded border border-slate-300 dark:border-slate-600 px-2 py-1.5">
           <option value="">Nenhuma</option><option value="bronze">Bronze</option><option value="prata">Prata</option><option value="ouro">Ouro</option>
@@ -229,14 +237,10 @@ function FormMembro({ editando, pending, salvar, onCancelar }: { editando: Item 
       <label className="text-sm">Data do recebimento
         <input name="medalhaRecebidaEm" type="date" defaultValue={comp?.medalhaRecebidaEm ?? ""} className="mt-1 w-full rounded border border-slate-300 dark:border-slate-600 px-2 py-1.5" />
       </label>
-      <p className="self-end text-xs text-slate-600 dark:text-slate-400">Medalha VM: {dica}</p>
-      {editando !== "novo" && (
-        <label className="text-sm">Situação na equipe
-          <select name="situacaoEquipe" defaultValue={editando.complemento?.situacaoEquipe ?? "ativo"} className="mt-1 w-full rounded border border-slate-300 dark:border-slate-600 px-2 py-1.5">
-            <option value="ativo">Ativo</option><option value="afastado">Afastado</option><option value="transferido">Transferido</option><option value="reserva">Reserva</option>
-          </select>
-        </label>
-      )}
+      <label className="text-sm">Boletim Interno Nº
+        <input name="medalhaBoletim" defaultValue={comp?.medalhaBoletim ?? ""} className="mt-1 w-full rounded border border-slate-300 dark:border-slate-600 px-3 py-1.5" />
+      </label>
+      <p className="text-xs text-slate-600 dark:text-slate-400 md:col-span-3">Medalha VM: {dica}</p>
       <div className="flex items-end gap-2 md:col-span-3">
         <button disabled={pending} className="rounded bg-[#1f3a5f] dark:bg-[#2e5283] px-4 py-1.5 text-sm text-white disabled:opacity-60">{pending ? "Salvando…" : "Salvar"}</button>
         <button type="button" onClick={onCancelar} className="rounded border border-slate-300 dark:border-slate-600 px-4 py-1.5 text-sm">Cancelar</button>

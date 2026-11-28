@@ -61,13 +61,14 @@ export interface StatusMedalha {
   devida: GrauMedalha | null;
   recebida: GrauMedalha | null;
   recebidaEm?: string;
+  boletim?: string;
   situacao: SituacaoMedalha;
   proxima: { grau: GrauMedalha; data: string } | null;
 }
 
 const RANK: Record<GrauMedalha, number> = { bronze: 1, prata: 2, ouro: 3 };
 
-export function calcularMedalha(ingressoPM: string | undefined, recebida: unknown, recebidaEm?: string, ref = hojeSP()): StatusMedalha {
+export function calcularMedalha(ingressoPM: string | undefined, recebida: unknown, recebidaEm?: string, ref = hojeSP(), boletim?: string): StatusMedalha {
   const tempo = ingressoPM ? tempoDeServico(ingressoPM, ref) : null;
   const devida = !tempo ? null : tempo.anos >= 30 ? "ouro" : tempo.anos >= 20 ? "prata" : tempo.anos >= 10 ? "bronze" : null;
   const recebidaOk: GrauMedalha | null = recebida === "bronze" || recebida === "prata" || recebida === "ouro" ? recebida : null;
@@ -84,6 +85,7 @@ export function calcularMedalha(ingressoPM: string | undefined, recebida: unknow
   return {
     tempo, devida, recebida: recebidaOk,
     ...(recebidaOk && recebidaEm ? { recebidaEm } : {}),
+    ...(recebidaOk && boletim ? { boletim } : {}),
     situacao,
     proxima: tempo && prox ? { grau: prox.grau, data: somarPrazo(ingressoPM!, prox.anos) } : null,
   };

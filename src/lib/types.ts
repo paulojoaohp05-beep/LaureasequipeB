@@ -34,6 +34,7 @@ export interface ComplementoEfetivo {
   sat?: string;
   medalhaRecebida?: GrauMedalha | ""; // informada manualmente; ""/ausente = nenhuma
   medalhaRecebidaEm?: string; // AAAA-MM-DD opcional
+  medalhaBoletim?: string; // Boletim Interno Nº do recebimento
   excluidoEm?: string;
   excluidoPorUid?: string;
   motivoExclusao?: string;
