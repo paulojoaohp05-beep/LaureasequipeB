@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularMedalha, somarPrazo, tempoDeServico } from "./medalha";
+import { calcularMedalha, ROTULO_SITUACAO, ROTULO_SITUACAO_CURTO, somarPrazo, tempoDeServico } from "./medalha";
 
 describe("somarPrazo", () => {
   it("expira no dia de igual número (CC art. 132 §3º)", () => {
@@ -74,5 +74,22 @@ describe("calcularMedalha", () => {
     const m = calcularMedalha("2000-01-01", "diamante", undefined, "2026-11-18");
     expect(m.recebida).toBeNull();
     expect(m.situacao).toBe("pendente");
+  });
+});
+
+describe("ROTULO_SITUACAO_CURTO", () => {
+  it("cobre todas as 6 situações com os rótulos esperados", () => {
+    const esperado: Record<keyof typeof ROTULO_SITUACAO_CURTO, string> = {
+      "sem-data": "Sem ingresso PM",
+      "nao-faz-jus": "Não faz jus",
+      pendente: "Pendente",
+      "pendente-superior": "Grau superior pendente",
+      "em-dia": "Recebida",
+      verificar: "Verificar",
+    };
+    expect(Object.keys(ROTULO_SITUACAO_CURTO).sort()).toEqual(Object.keys(ROTULO_SITUACAO).sort());
+    for (const k of Object.keys(ROTULO_SITUACAO) as (keyof typeof ROTULO_SITUACAO)[]) {
+      expect(ROTULO_SITUACAO_CURTO[k]).toBe(esperado[k]);
+    }
   });
 });

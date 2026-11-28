@@ -56,6 +56,15 @@ export const ROTULO_SITUACAO: Record<SituacaoMedalha, string> = {
   verificar: "Verificar — recebida acima do tempo calculado",
 };
 
+export const ROTULO_SITUACAO_CURTO: Record<SituacaoMedalha, string> = {
+  "sem-data": "Sem ingresso PM",
+  "nao-faz-jus": "Não faz jus",
+  pendente: "Pendente",
+  "pendente-superior": "Grau superior pendente",
+  "em-dia": "Recebida",
+  verificar: "Verificar",
+};
+
 export interface StatusMedalha {
   tempo: { anos: number; meses: number; dias: number } | null;
   devida: GrauMedalha | null;

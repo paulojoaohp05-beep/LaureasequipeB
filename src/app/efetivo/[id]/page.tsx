@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { obterFicha } from "@/server/actions";
 import { sessaoAtual } from "@/server/session";
 import { formatBR, anosEntre, hojeSP } from "@/lib/dates";
 import { ROTULO_GRAU } from "@/lib/medalha";
 import { MedalhaBadge } from "@/components/MedalhaBadge";
+import { FichaEdicao } from "@/components/FichaEdicao";
 
 export const dynamic = "force-dynamic";
 
@@ -22,12 +22,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link href="/efetivo" className="btn-acao">← Voltar ao efetivo</Link>
-        {podeGerenciar && !excluido && (
-          <Link href={`/efetivo?editar=${i.id}`} className="rounded bg-[#1f3a5f] px-4 py-1.5 text-sm text-white dark:bg-[#2e5283]">Editar</Link>
-        )}
-      </div>
+      <FichaEdicao item={{ ...i, complemento }} podeEditar={podeGerenciar && !excluido} />
       {excluido && (
         <p className="rounded-lg border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/40 px-4 py-3 text-sm text-red-800 dark:text-red-300">
           Integrante excluído do efetivo{complemento.excluidoEm ? ` em ${formatBR(complemento.excluidoEm.slice(0, 10))}` : ""}{complemento.motivoExclusao ? ` — ${complemento.motivoExclusao}` : ""}

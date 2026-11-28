@@ -1,4 +1,4 @@
-import { ROTULO_SITUACAO } from "@/lib/medalha";
+import { ROTULO_SITUACAO, ROTULO_SITUACAO_CURTO } from "@/lib/medalha";
 import type { SituacaoMedalha } from "@/lib/medalha";
 
 const CORES: Record<SituacaoMedalha, string> = {
@@ -10,6 +10,11 @@ const CORES: Record<SituacaoMedalha, string> = {
   "nao-faz-jus": "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400",
 };
 
-export function MedalhaBadge({ situacao }: { situacao: SituacaoMedalha }) {
-  return <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs ${CORES[situacao]}`}>{ROTULO_SITUACAO[situacao]}</span>;
+export function MedalhaBadge({ situacao, curto }: { situacao: SituacaoMedalha; curto?: boolean }) {
+  const completo = ROTULO_SITUACAO[situacao];
+  return (
+    <span title={curto ? completo : undefined} className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs ${CORES[situacao]}`}>
+      {curto ? ROTULO_SITUACAO_CURTO[situacao] : completo}
+    </span>
+  );
 }
